@@ -1,8 +1,3 @@
-// ===============================
-// PRÁCTICA 06 - CLASES ESPECIALES EN KOTLIN
-// IDS-368 Programación de Dispositivos Móviles I
-// UNICDA 2026
-// ===============================
 
 
 // ====================================================
