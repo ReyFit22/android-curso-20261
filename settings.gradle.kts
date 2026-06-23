@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "HolaAndroid"
 include(":app")
+include(":practicas_consola")
