@@ -1,38 +1,35 @@
 package com.tuapellido.holaandroid
-
 import android.os.Bundle
-import android.util.Log
-
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Phone
 
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-
-private const val TAG = "PrimerApp"
 
 
 class MainActivity : ComponentActivity() {
@@ -42,7 +39,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                PantallaInicio()
+                TarjetaContacto(
+                    nombre = "Reymi Martínez",
+                    cargo = "Estudiante — Ingeniería de Software",
+                    email = "tuemail@ejemplo.com",
+                    telefono = "+1 (809) 000-0000",
+                    github = "github.com/tuusuario"
+                )
             }
         }
     }
@@ -50,30 +53,99 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun PantallaInicio(
-    modifier: Modifier = Modifier
+fun TarjetaContacto(
+    nombre: String,
+    cargo: String,
+    email: String,
+    telefono: String,
+    github: String
 ) {
 
+    // Estado para mostrar u ocultar la información adicional
+    var mostrarInfo by remember {
+        mutableStateOf(false)
+    }
+
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(24.dp),
 
-        verticalArrangement = Arrangement.Center,
-
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
 
-        // ============================================
-        // TÍTULO PRINCIPAL
-        // ============================================
+        // =====================================================
+        // TARJETA SUPERIOR
+        // =====================================================
 
-        Text(
-            text = "¡Mi primera app Android!",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 8.dp
+            )
+        ) {
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                // =============================================
+                // FOTO CIRCULAR CON INICIALES
+                // =============================================
+
+                Box(
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+
+                    contentAlignment = Alignment.Center
+                ) {
+
+                    Text(
+                        text = obtenerIniciales(nombre),
+                        color = Color.White,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+
+                Spacer(
+                    modifier = Modifier.height(16.dp)
+                )
+
+
+                // Nombre
+
+                Text(
+                    text = nombre,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+
+                Spacer(
+                    modifier = Modifier.height(4.dp)
+                )
+
+
+                // Cargo / carrera
+
+                Text(
+                    text = cargo,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
 
 
         Spacer(
@@ -81,94 +153,232 @@ fun PantallaInicio(
         )
 
 
-        // ============================================
-        // TEXTO SECUNDARIO
-        // ============================================
+        // =====================================================
+        // TARJETA DE CONTACTO
+        // =====================================================
 
-        Text(
-            text = "Desarrollado con Kotlin y Jetpack Compose",
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
 
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
 
-        Spacer(
-            modifier = Modifier.height(24.dp)
-        )
+                FilaContacto(
+                    icono = Icons.Default.Email,
+                    etiqueta = "Email",
+                    valor = email
+                )
 
+                FilaContacto(
+                    icono = Icons.Default.Phone,
+                    etiqueta = "Teléfono",
+                    valor = telefono
+                )
 
-        // ============================================
-        // ICONO DE ANDROID
-        // ============================================
-
-        Icon(
-            imageVector = Icons.Default.Android,
-            contentDescription = "Logo Android",
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(64.dp)
-        )
-
-
-        Spacer(
-            modifier = Modifier.height(24.dp)
-        )
-
-
-        // ============================================
-        // PRIMER BOTÓN
-        // ============================================
-
-        Button(
-            onClick = {
-                Log.d(
-                    TAG,
-                    "Botón presionado"
+                FilaContacto(
+                    icono = Icons.Default.Code,
+                    etiqueta = "GitHub",
+                    valor = github
                 )
             }
-        ) {
-            Text(
-                text = "Presióname"
-            )
         }
 
 
         Spacer(
-            modifier = Modifier.height(12.dp)
+            modifier = Modifier.height(24.dp)
         )
 
 
-        // ============================================
-        // SEGUNDO BOTÓN
-        // ============================================
+        // =====================================================
+        // BOTÓN MOSTRAR / OCULTAR INFORMACIÓN
+        // =====================================================
 
         Button(
             onClick = {
-                Log.i(
-                    TAG,
-                    "Nombre del estudiante: Reymi Martínez"
-                )
+                mostrarInfo = !mostrarInfo
             }
         ) {
+
             Text(
-                text = "Mostrar mi nombre"
+                text = if (mostrarInfo) {
+                    "Ocultar info"
+                } else {
+                    "Más información"
+                }
+            )
+        }
+
+
+        // =====================================================
+        // INFORMACIÓN ADICIONAL
+        // =====================================================
+
+        if (mostrarInfo) {
+
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+
+                    Text(
+                        text = "Carrera:",
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Ingeniería de Software"
+                    )
+
+
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
+
+
+                    Text(
+                        text = "Universidad:",
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Universidad Dominico-Americano"
+                    )
+
+
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
+
+
+                    // TODO de la práctica completado
+
+                    Text(
+                        text = "Semestre:",
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Tu semestre actual"
+                    )
+
+
+                    Spacer(
+                        modifier = Modifier.height(8.dp)
+                    )
+
+
+                    Text(
+                        text = "Año de ingreso:",
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Tu año de ingreso"
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+// =========================================================
+// COMPONENTE REUTILIZABLE PARA DATOS DE CONTACTO
+// =========================================================
+
+@Composable
+fun FilaContacto(
+    icono: ImageVector,
+    etiqueta: String,
+    valor: String
+) {
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        Icon(
+            imageVector = icono,
+            contentDescription = etiqueta,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
+        )
+
+
+        Spacer(
+            modifier = Modifier.width(16.dp)
+        )
+
+
+        Column {
+
+            Text(
+                text = etiqueta,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
+                text = valor,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
             )
         }
     }
 }
 
 
-// ============================================
+// =========================================================
+// FUNCIÓN PARA OBTENER LAS INICIALES
+// =========================================================
+
+fun obtenerIniciales(nombre: String): String {
+
+    return nombre
+        .trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") {
+            it.first().uppercase()
+        }
+}
+
+
+// =========================================================
 // PREVIEW
-// ============================================
+// =========================================================
 
 @Preview(
     showBackground = true,
     showSystemUi = true
 )
 @Composable
-fun PrevisualizacionInicio() {
+fun PreviewTarjetaContacto() {
 
     MaterialTheme {
-        PantallaInicio()
+
+        TarjetaContacto(
+            nombre = "Reymi Martínez",
+            cargo = "Estudiante — Ingeniería de Software",
+            email = "reymi@email.com",
+            telefono = "+1 (809) 000-0000",
+            github = "github.com/reymi"
+        )
     }
 }
