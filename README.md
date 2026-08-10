@@ -29,7 +29,24 @@ Es el archivo de "Catálogo de Versiones" (Version Catalog). Su objetivo es cent
 ¿Qué versión de Kotlin está configurada?
 kotlin = "2.2.10"
 
-
 4. app/src/main/java/.../MainActivity.kt
 ¿Qué función cumple?
 Es el archivo de código fuente principal. Es el punto de entrada de la aplicación (la primera pantalla que ve el usuario al abrir la app).
+
+# Práctica 7 - Anatomía Android y Composables básicos
+
+## Respuestas al Ejercicio 1
+
+1. **¿Qué hace la función `setContent { }` en `MainActivity.kt`?**
+   Es el punto de entrada para la interfaz de usuario en Jetpack Compose. Define qué funciones `@Composable` se renderizarán dentro de la Activity, reemplazando el antiguo uso del archivo de diseño XML (`setContentView`).
+
+2. **¿Qué significan `minSdk`, `targetSdk` y `compileSdk` en `build.gradle.kts`?**
+   * `minSdk`: La versión mínima de Android requerida para instalar y ejecutar la aplicación.
+   * `targetSdk`: La versión de Android con la cual la app fue probada y diseñada para funcionar óptimamente.
+   * `compileSdk`: La versión de la API de Android que utiliza el compilador para compilar la aplicación y acceder a sus APIs.
+
+3. **¿Para qué sirve el archivo `libs.versions.toml`?**
+   Es el catálogo de versiones centralizado (Version Catalog) de Gradle. Sirve para gestionar en un solo lugar todas las versiones de las dependencias, librerías y plugins del proyecto de manera organizada y reutilizable.
+
+4. **¿Qué anotación convierte una función en un componente de UI en Compose?**
+   La anotación `@Composable`.
