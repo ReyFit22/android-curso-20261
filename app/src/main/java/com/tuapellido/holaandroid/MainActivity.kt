@@ -4,46 +4,41 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.text.KeyboardOptions
 
-import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-import androidx.navigation.NavController
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-
-import com.tuapellido.holaandroid.ui.theme.HolaAndroidTheme
-
-
-// ============================================================
-// MAIN ACTIVITY
-// ============================================================
 
 class MainActivity : ComponentActivity() {
 
@@ -52,9 +47,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
-            HolaAndroidTheme {
+            MaterialTheme {
 
-                AppPrincipal()
+                Surface(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+
+                    PantallaPractica11()
+                }
             }
         }
     }
@@ -62,347 +62,45 @@ class MainActivity : ComponentActivity() {
 
 
 // ============================================================
-// MODELO PARA NAVEGACIÓN
+// PANTALLA PRINCIPAL
 // ============================================================
 
-data class ItemNav(
-    val ruta: String,
-    val etiqueta: String,
-    val icono: ImageVector
-)
-
-
-// ============================================================
-// ELEMENTOS DE LA BARRA INFERIOR
-// ============================================================
-
-val itemsNav = listOf(
-
-    ItemNav(
-        ruta = "inicio",
-        etiqueta = "Inicio",
-        icono = Icons.Default.Home
-    ),
-
-    ItemNav(
-        ruta = "lista",
-        etiqueta = "Lista",
-        icono = Icons.Default.List
-    ),
-
-    ItemNav(
-        ruta = "perfil",
-        etiqueta = "Perfil",
-        icono = Icons.Default.Person
-    )
-)
-
-
-// ============================================================
-// MODELO DE AFIRMACIONES
-// ============================================================
-
-data class Afirmacion(
-    val id: Int,
-    val texto: String,
-    val categoria: String
-)
-
-
-// ============================================================
-// LISTA
-// ============================================================
-
-val afirmaciones = listOf(
-
-    Afirmacion(
-        1,
-        "El código limpio no se escribe, se refactoriza.",
-        "Código"
-    ),
-
-    Afirmacion(
-        2,
-        "Un bug encontrado es un bug que ya no puede fallar en producción.",
-        "Debug"
-    ),
-
-    Afirmacion(
-        3,
-        "Git commit temprano, git commit seguido.",
-        "Versionamiento"
-    ),
-
-    Afirmacion(
-        4,
-        "La documentación es una carta para tu yo futuro.",
-        "Buenas prácticas"
-    ),
-
-    Afirmacion(
-        5,
-        "Divide el problema y conquista.",
-        "Algoritmos"
-    ),
-
-    Afirmacion(
-        6,
-        "null es un valor, no un error: manéjalo.",
-        "Kotlin"
-    ),
-
-    Afirmacion(
-        7,
-        "El emulador es tu laboratorio: experimenta sin miedo.",
-        "Android"
-    ),
-
-    Afirmacion(
-        8,
-        "Cada práctica te acerca a tu primer app en producción.",
-        "Motivación"
-    )
-)
-
-
-// ============================================================
-// APLICACIÓN PRINCIPAL
-// ============================================================
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppPrincipal() {
+fun PantallaPractica11() {
 
-    val navController = rememberNavController()
-
-    val backStackEntry by
-    navController.currentBackStackEntryAsState()
-
-    val rutaActual =
-        backStackEntry?.destination?.route
-
-
-    Scaffold(
-
-        // ====================================================
-        // TOP APP BAR
-        // ====================================================
-
-        topBar = {
-
-            TopAppBar(
-
-                title = {
-
-                    Text(
-                        text = "Mi App Android"
-                    )
-                },
-
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-
-                        containerColor =
-                            MaterialTheme.colorScheme.primaryContainer
-                    ),
-
-                // TODO DEL EJERCICIO COMPLETADO
-                actions = {
-
-                    IconButton(
-                        onClick = {
-                            // No se requiere navegación
-                            // para este botón en la práctica
-                        }
-                    ) {
-
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Configuración"
-                        )
-                    }
-                }
-            )
-        },
-
-
-        // ====================================================
-        // BARRA DE NAVEGACIÓN INFERIOR
-        // ====================================================
-
-        bottomBar = {
-
-            NavigationBar {
-
-                itemsNav.forEach { item ->
-
-                    NavigationBarItem(
-
-                        selected =
-                            rutaActual == item.ruta,
-
-                        onClick = {
-
-                            navController.navigate(
-                                item.ruta
-                            ) {
-
-                                popUpTo(
-                                    navController
-                                        .graph
-                                        .startDestinationId
-                                ) {
-
-                                    saveState = true
-                                }
-
-                                launchSingleTop = true
-
-                                restoreState = true
-                            }
-                        },
-
-                        icon = {
-
-                            Icon(
-                                imageVector = item.icono,
-                                contentDescription = item.etiqueta
-                            )
-                        },
-
-                        label = {
-
-                            Text(
-                                text = item.etiqueta
-                            )
-                        }
-                    )
-                }
-            }
-        }
-
-    ) { paddingValues ->
-
-
-        // ====================================================
-        // NAV HOST
-        // ====================================================
-
-        NavHost(
-
-            navController = navController,
-
-            startDestination = "inicio",
-
-            modifier = Modifier.padding(
-                paddingValues
-            )
-
-        ) {
-
-            // Pantalla Inicio
-
-            composable(
-                route = "inicio"
-            ) {
-
-                PantallaInicio(
-                    navController = navController
-                )
-            }
-
-
-            // Pantalla Lista
-
-            composable(
-                route = "lista"
-            ) {
-
-                PantallaLista(
-                    navController = navController
-                )
-            }
-
-
-            // Pantalla Perfil
-
-            composable(
-                route = "perfil"
-            ) {
-
-                PantallaPerfil()
-            }
-
-
-            // =================================================
-            // PANTALLA DETALLE CON ARGUMENTO
-            // =================================================
-
-            composable(
-
-                route = "detalle/{itemId}",
-
-                arguments = listOf(
-
-                    navArgument(
-                        name = "itemId"
-                    ) {
-
-                        type = NavType.IntType
-                    }
-                )
-
-            ) { backStackEntry ->
-
-
-                val id =
-
-                    backStackEntry
-                        .arguments
-                        ?.getInt("itemId")
-                        ?: 0
-
-
-                PantallaDetalle(
-
-                    itemId = id,
-
-                    navController = navController
-                )
-            }
-        }
+    var mostrarFormulario by rememberSaveable {
+        mutableStateOf(false)
     }
-}
-
-
-// ============================================================
-// PANTALLA INICIO
-// ============================================================
-
-@Composable
-fun PantallaInicio(
-    navController: NavController
-) {
 
     Column(
-
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-
-        horizontalAlignment =
-            Alignment.CenterHorizontally,
-
-        verticalArrangement =
-            Arrangement.Center
+            .padding(16.dp)
     ) {
 
-        Text(
-            text = "Bienvenido",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
+            Button(
+                onClick = {
+                    mostrarFormulario = false
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Contador")
+            }
+
+            Button(
+                onClick = {
+                    mostrarFormulario = true
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Formulario")
+            }
+        }
 
 
         Spacer(
@@ -410,9 +108,152 @@ fun PantallaInicio(
         )
 
 
+        if (mostrarFormulario) {
+
+            FormularioRegistro()
+
+        } else {
+
+            ContadorApp()
+        }
+    }
+}
+
+
+// ============================================================
+// EJERCICIO 1
+// CONTADOR CON ESTADO
+// ============================================================
+
+@Composable
+fun ContadorApp() {
+
+    /*
+     * rememberSaveable mantiene el valor incluso
+     * cuando se rota el dispositivo.
+     */
+    var contador by rememberSaveable {
+        mutableStateOf(0)
+    }
+
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+
+        horizontalAlignment = Alignment.CenterHorizontally,
+
+        verticalArrangement = Arrangement.Center
+    ) {
+
+
+        // ----------------------------------------------------
+        // CONTADOR
+        // ----------------------------------------------------
+
         Text(
-            text = "Práctica 10 — Material 3 y Navegación",
-            textAlign = TextAlign.Center
+            text = "$contador",
+
+            style = MaterialTheme.typography.displayLarge,
+
+            color = when {
+
+                contador > 0 ->
+                    MaterialTheme.colorScheme.primary
+
+                contador < 0 ->
+                    MaterialTheme.colorScheme.error
+
+                else ->
+                    MaterialTheme.colorScheme.onBackground
+            }
+        )
+
+
+        Spacer(
+            modifier = Modifier.height(32.dp)
+        )
+
+
+        // ----------------------------------------------------
+        // BOTONES PRINCIPALES
+        // ----------------------------------------------------
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+
+
+            FilledTonalButton(
+                onClick = {
+                    contador--
+                }
+            ) {
+
+                Text("-")
+            }
+
+
+            Button(
+                onClick = {
+                    contador = 0
+                }
+            ) {
+
+                Text("Reiniciar")
+            }
+
+
+            FilledTonalButton(
+                onClick = {
+                    contador++
+                }
+            ) {
+
+                Text("+")
+            }
+        }
+
+
+        Spacer(
+            modifier = Modifier.height(24.dp)
+        )
+
+
+        // ====================================================
+        // TODO 1 COMPLETADO
+        // MENSAJE SEGÚN EL VALOR
+        // ====================================================
+
+        Text(
+            text = when {
+
+                contador < 0 ->
+                    "En números rojos"
+
+                contador == 0 ->
+                    "En cero"
+
+                else ->
+                    "En positivo"
+            },
+
+            fontSize = 18.sp,
+
+            fontWeight = FontWeight.Bold,
+
+            color = when {
+
+                contador < 0 ->
+                    MaterialTheme.colorScheme.error
+
+                contador > 0 ->
+                    MaterialTheme.colorScheme.primary
+
+                else ->
+                    MaterialTheme.colorScheme.onBackground
+            }
         )
 
 
@@ -421,19 +262,19 @@ fun PantallaInicio(
         )
 
 
+        // ====================================================
+        // TODO 2 COMPLETADO
+        // BOTÓN DUPLICAR
+        // ====================================================
+
         Button(
-
             onClick = {
-
-                navController.navigate(
-                    "lista"
-                )
+                contador *= 2
             }
-
         ) {
 
             Text(
-                text = "Ver afirmaciones"
+                text = "Duplicar"
             )
         }
     }
@@ -441,331 +282,315 @@ fun PantallaInicio(
 
 
 // ============================================================
-// PANTALLA LISTA
+// EJERCICIO 2
+// STATE HOISTING
 // ============================================================
 
 @Composable
-fun PantallaLista(
-    navController: NavController
+fun CampoNombre(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
-    Column(
+    OutlinedTextField(
+        value = value,
 
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
+        onValueChange = onValueChange,
 
-        Text(
+        label = {
+            Text("Nombre completo")
+        },
 
-            text = "Lista de afirmaciones",
+        singleLine = true,
 
-            fontSize = 22.sp,
-
-            fontWeight = FontWeight.Bold,
-
-            modifier =
-                Modifier.padding(
-                    bottom = 16.dp
-                )
-        )
-
-
-        LazyColumn(
-
-            verticalArrangement =
-                Arrangement.spacedBy(8.dp)
-
-        ) {
-
-            items(
-                afirmaciones
-            ) { afirmacion ->
-
-
-                ItemAfirmacion(
-
-                    afirmacion =
-                        afirmacion,
-
-                    onClick = {
-
-                        navController.navigate(
-
-                            "detalle/${afirmacion.id}"
-                        )
-                    }
-                )
-            }
-        }
-    }
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
 
 // ============================================================
-// ITEM DE AFIRMACIÓN
+// FORMULARIO DE REGISTRO
 // ============================================================
 
 @Composable
-fun ItemAfirmacion(
+fun FormularioRegistro() {
 
-    afirmacion: Afirmacion,
+    /*
+     * El estado vive aquí en el padre.
+     * CampoNombre NO tiene estado propio.
+     */
 
-    onClick: () -> Unit
-) {
+    var nombre by rememberSaveable {
+        mutableStateOf("")
+    }
 
-    Card(
+    var email by rememberSaveable {
+        mutableStateOf("")
+    }
 
+    var aceptado by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var mostrarDialogo by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+
+    // --------------------------------------------------------
+    // VALIDACIONES REACTIVAS
+    // --------------------------------------------------------
+
+    val nombreValido =
+        nombre.trim().length >= 3
+
+
+    val emailValido =
+        email.contains("@") &&
+                email.contains(".")
+
+
+    val puedeEnviar =
+        nombreValido &&
+                emailValido &&
+                aceptado
+
+
+    Column(
         modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
 
-            .fillMaxWidth()
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
 
-            // TODO DEL EJERCICIO 3
-            .clickable {
 
-                onClick()
+        Text(
+            text = "Registro de Usuario",
+
+            style =
+                MaterialTheme.typography.headlineSmall,
+
+            fontWeight = FontWeight.Bold
+        )
+
+
+        // ====================================================
+        // CAMPO NOMBRE CON STATE HOISTING
+        // ====================================================
+
+        CampoNombre(
+            value = nombre,
+
+            onValueChange = {
+                nombre = it
+            }
+        )
+
+
+        // ====================================================
+        // TODO EJERCICIO 2
+        // CAMPO EMAIL
+        // ====================================================
+
+        OutlinedTextField(
+            value = email,
+
+            onValueChange = {
+                email = it
             },
 
-        shape =
-            RoundedCornerShape(
-                12.dp
-            ),
+            label = {
+                Text("Correo electrónico")
+            },
 
-        elevation =
-            CardDefaults.cardElevation(
-                defaultElevation = 4.dp
-            )
-    ) {
+            singleLine = true,
 
-        Column(
-
-            modifier =
-                Modifier.padding(
-                    16.dp
-                )
-        ) {
-
-            Text(
-
-                text =
-                    afirmacion.categoria,
-
-                color =
-                    MaterialTheme
-                        .colorScheme
-                        .primary,
-
-                fontWeight =
-                    FontWeight.Bold
-            )
-
-
-            Spacer(
-                modifier =
-                    Modifier.height(
-                        4.dp
-                    )
-            )
-
-
-            Text(
-
-                text =
-                    afirmacion.texto
-            )
-        }
-    }
-}
-
-
-// ============================================================
-// PANTALLA PERFIL
-// ============================================================
-
-@Composable
-fun PantallaPerfil() {
-
-    Column(
-
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-
-        horizontalAlignment =
-            Alignment.CenterHorizontally,
-
-        verticalArrangement =
-            Arrangement.Center
-    ) {
-
-        Icon(
-
-            imageVector =
-                Icons.Default.Person,
-
-            contentDescription =
-                "Perfil",
-
-            modifier =
-                Modifier.size(
-                    80.dp
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType =
+                        KeyboardType.Email
                 ),
 
-            tint =
-                MaterialTheme
-                    .colorScheme
-                    .primary
-        )
+            isError =
+                !emailValido &&
+                        email.isNotEmpty(),
 
+            supportingText = {
 
-        Spacer(
-            modifier =
-                Modifier.height(
-                    16.dp
-                )
-        )
+                if (
+                    !emailValido &&
+                    email.isNotEmpty()
+                ) {
 
-
-        Text(
-
-            text =
-                "Reymi Martínez",
-
-            fontSize =
-                24.sp,
-
-            fontWeight =
-                FontWeight.Bold
-        )
-
-
-        Spacer(
-            modifier =
-                Modifier.height(
-                    8.dp
-                )
-        )
-
-
-        Text(
-
-            text =
-                "Estudiante de Ingeniería de Software"
-        )
-    }
-}
-
-
-// ============================================================
-// PANTALLA DETALLE
-// ============================================================
-
-@Composable
-fun PantallaDetalle(
-
-    itemId: Int,
-
-    navController: NavController
-) {
-
-    val afirmacion =
-
-        afirmaciones.find {
-
-            it.id == itemId
-        }
-
-
-    Column(
-
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-
-        horizontalAlignment =
-            Alignment.CenterHorizontally,
-
-        verticalArrangement =
-            Arrangement.Center
-    ) {
-
-
-        if (afirmacion != null) {
-
-
-            Text(
-
-                text =
-                    afirmacion.categoria,
-
-                style =
-                    MaterialTheme
-                        .typography
-                        .labelLarge,
-
-                color =
-                    MaterialTheme
-                        .colorScheme
-                        .primary
-            )
-
-
-            Spacer(
-                modifier =
-                    Modifier.height(
-                        16.dp
+                    Text(
+                        text = "Email inválido",
+                        color =
+                            MaterialTheme
+                                .colorScheme
+                                .error
                     )
+                }
+            },
+
+            modifier =
+                Modifier.fillMaxWidth()
+        )
+
+
+        // ====================================================
+        // CHECKBOX
+        // ====================================================
+
+        Row(
+            verticalAlignment =
+                Alignment.CenterVertically
+        ) {
+
+            Checkbox(
+                checked = aceptado,
+
+                onCheckedChange = {
+                    aceptado = it
+                }
             )
 
 
             Text(
-
                 text =
-                    afirmacion.texto,
-
-                style =
-                    MaterialTheme
-                        .typography
-                        .headlineSmall,
-
-                textAlign =
-                    TextAlign.Center
-            )
-
-
-        } else {
-
-
-            Text(
-
-                text =
-                    "Afirmación no encontrada"
+                    "Acepto los términos y condiciones"
             )
         }
 
 
-        Spacer(
-            modifier =
-                Modifier.height(
-                    32.dp
-                )
-        )
+        // ====================================================
+        // BOTÓN REGISTRARSE
+        // ====================================================
 
-
-        OutlinedButton(
-
+        Button(
             onClick = {
 
-                navController
-                    .popBackStack()
-            }
+                mostrarDialogo = true
+            },
 
+            enabled = puedeEnviar,
+
+            modifier =
+                Modifier.fillMaxWidth()
         ) {
 
             Text(
-                text = "Regresar"
+                text = "Registrarse"
             )
         }
+
+
+        // ====================================================
+        // VALIDACIÓN DEL NOMBRE EN TIEMPO REAL
+        // ====================================================
+
+        if (nombre.isNotEmpty()) {
+
+            Text(
+                text =
+                    if (nombreValido)
+                        "✓ Nombre válido"
+                    else
+                        "✗ Mínimo 3 caracteres",
+
+                color =
+                    if (nombreValido)
+
+                        MaterialTheme
+                            .colorScheme
+                            .primary
+
+                    else
+
+                        MaterialTheme
+                            .colorScheme
+                            .error,
+
+                fontSize = 12.sp
+            )
+        }
+
+
+        // ====================================================
+        // INDICADOR EMAIL
+        // ====================================================
+
+        if (email.isNotEmpty()) {
+
+            Text(
+                text =
+                    if (emailValido)
+                        "✓ Email válido"
+                    else
+                        "✗ Email inválido",
+
+                color =
+                    if (emailValido)
+
+                        MaterialTheme
+                            .colorScheme
+                            .primary
+
+                    else
+
+                        MaterialTheme
+                            .colorScheme
+                            .error,
+
+                fontSize = 12.sp
+            )
+        }
+    }
+
+
+    // ========================================================
+    // TODO CONFIRMACIÓN
+    // DIALOG
+    // ========================================================
+
+    if (mostrarDialogo) {
+
+        AlertDialog(
+
+            onDismissRequest = {
+                mostrarDialogo = false
+            },
+
+            title = {
+
+                Text(
+                    text = "Registro exitoso"
+                )
+            },
+
+            text = {
+
+                Text(
+                    text =
+                        "El usuario $nombre ha sido registrado correctamente."
+                )
+            },
+
+            confirmButton = {
+
+                TextButton(
+                    onClick = {
+                        mostrarDialogo = false
+                    }
+                ) {
+
+                    Text(
+                        text = "Aceptar"
+                    )
+                }
+            }
+        )
     }
 }
 
@@ -775,13 +600,14 @@ fun PantallaDetalle(
 // ============================================================
 
 @Preview(
-    showBackground = true
+    showBackground = true,
+    showSystemUi = true
 )
 @Composable
-fun PreviewApp() {
+fun PreviewPractica11() {
 
-    HolaAndroidTheme {
+    MaterialTheme {
 
-        PantallaPerfil()
+        PantallaPractica11()
     }
 }
