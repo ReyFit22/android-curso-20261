@@ -1,19 +1,29 @@
 package com.tuapellido.holaandroid
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Pending
 
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
+// ============================================================
+// MAIN ACTIVITY
+// ============================================================
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,112 +53,147 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                TarjetaContacto(
-                    nombre = "Reymi Martínez",
-                    cargo = "Estudiante — Ingeniería de Software",
-                    email = "tuemail@ejemplo.com",
-                    telefono = "+1 (809) 000-0000",
-                    github = "github.com/tuusuario"
-                )
+                Surface(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    PantallaDashboard()
+                }
             }
         }
     }
 }
 
 
-@Composable
-fun TarjetaContacto(
-    nombre: String,
-    cargo: String,
-    email: String,
-    telefono: String,
-    github: String
-) {
+// ============================================================
+// MODELO DE DATOS
+// ============================================================
 
-    // Estado para mostrar u ocultar la información adicional
-    var mostrarInfo by remember {
-        mutableStateOf(false)
-    }
+data class Afirmacion(
+    val id: Int,
+    val texto: String,
+    val categoria: String
+)
+
+
+// ============================================================
+// LISTA DE AFIRMACIONES
+// ============================================================
+
+val afirmaciones = listOf(
+
+    Afirmacion(
+        1,
+        "El código limpio no se escribe, se refactoriza.",
+        "Código"
+    ),
+
+    Afirmacion(
+        2,
+        "Un bug encontrado es un bug que ya no puede fallar en producción.",
+        "Debug"
+    ),
+
+    Afirmacion(
+        3,
+        "Git commit temprano, git commit seguido.",
+        "Versionamiento"
+    ),
+
+    Afirmacion(
+        4,
+        "La documentación es una carta para tu yo futuro.",
+        "Buenas prácticas"
+    ),
+
+    Afirmacion(
+        5,
+        "Divide el problema y conquista.",
+        "Algoritmos"
+    ),
+
+    Afirmacion(
+        6,
+        "null es un valor, no un error: manéjalo.",
+        "Kotlin"
+    ),
+
+    Afirmacion(
+        7,
+        "El emulador es tu laboratorio: experimenta sin miedo.",
+        "Android"
+    ),
+
+    Afirmacion(
+        8,
+        "Cada práctica te acerca a tu primer app en producción.",
+        "Motivación"
+    ),
+
+    // ========================================================
+    // 4 AFIRMACIONES PROPIAS
+    // ========================================================
+
+    Afirmacion(
+        9,
+        "Cada error de compilación es una oportunidad para aprender.",
+        "Aprendizaje"
+    ),
+
+    Afirmacion(
+        10,
+        "Un buen programador primero entiende el problema y luego escribe código.",
+        "Buenas prácticas"
+    ),
+
+    Afirmacion(
+        11,
+        "La práctica constante convierte conceptos difíciles en habilidades.",
+        "Motivación"
+    ),
+
+    Afirmacion(
+        12,
+        "Un proyecto organizado facilita su mantenimiento y crecimiento.",
+        "Código"
+    )
+)
+
+
+// ============================================================
+// PANTALLA DASHBOARD
+// ============================================================
+
+@Composable
+fun PantallaDashboard() {
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(24.dp),
-
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(16.dp)
     ) {
 
-        // =====================================================
-        // TARJETA SUPERIOR
-        // =====================================================
+        // ====================================================
+        // ENCABEZADO
+        // ====================================================
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.15f)
+                .background(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = RoundedCornerShape(12.dp)
+                ),
+
+            contentAlignment = Alignment.Center
         ) {
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-
-                // =============================================
-                // FOTO CIRCULAR CON INICIALES
-                // =============================================
-
-                Box(
-                    modifier = Modifier
-                        .size(100.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Text(
-                        text = obtenerIniciales(nombre),
-                        color = Color.White,
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-
-                Spacer(
-                    modifier = Modifier.height(16.dp)
-                )
-
-
-                // Nombre
-
-                Text(
-                    text = nombre,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-
-                Spacer(
-                    modifier = Modifier.height(4.dp)
-                )
-
-
-                // Cargo / carrera
-
-                Text(
-                    text = cargo,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = "Mi Dashboard",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
 
@@ -153,232 +202,327 @@ fun TarjetaContacto(
         )
 
 
-        // =====================================================
-        // TARJETA DE CONTACTO
-        // =====================================================
+        // ====================================================
+        // FILA DE ESTADÍSTICAS
+        // ====================================================
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.20f),
+
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
 
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
+            TarjetaStat(
+                titulo = "Tareas",
+                valor = "12",
+                icono = Icons.Default.List,
+                modifier = Modifier.weight(1f)
+            )
 
-                FilaContacto(
-                    icono = Icons.Default.Email,
-                    etiqueta = "Email",
-                    valor = email
-                )
+            TarjetaStat(
+                titulo = "Completadas",
+                valor = "8",
+                icono = Icons.Default.Check,
+                modifier = Modifier.weight(1f)
+            )
 
-                FilaContacto(
-                    icono = Icons.Default.Phone,
-                    etiqueta = "Teléfono",
-                    valor = telefono
-                )
-
-                FilaContacto(
-                    icono = Icons.Default.Code,
-                    etiqueta = "GitHub",
-                    valor = github
-                )
-            }
+            TarjetaStat(
+                titulo = "Pendientes",
+                valor = "4",
+                icono = Icons.Default.Pending,
+                modifier = Modifier.weight(1f)
+            )
         }
 
 
         Spacer(
-            modifier = Modifier.height(24.dp)
+            modifier = Modifier.height(16.dp)
         )
 
 
-        // =====================================================
-        // BOTÓN MOSTRAR / OCULTAR INFORMACIÓN
-        // =====================================================
+        // ====================================================
+        // TÍTULO DE ACTIVIDAD
+        // ====================================================
 
-        Button(
-            onClick = {
-                mostrarInfo = !mostrarInfo
-            }
-        ) {
-
-            Text(
-                text = if (mostrarInfo) {
-                    "Ocultar info"
-                } else {
-                    "Más información"
-                }
-            )
-        }
+        Text(
+            text = "Actividad reciente",
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
 
 
-        // =====================================================
-        // INFORMACIÓN ADICIONAL
-        // =====================================================
+        // ====================================================
+        // LISTA DE AFIRMACIONES
+        // ====================================================
 
-        if (mostrarInfo) {
-
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-
-                    Text(
-                        text = "Carrera:",
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "Ingeniería de Software"
-                    )
-
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-
-
-                    Text(
-                        text = "Universidad:",
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "Universidad Dominico-Americano"
-                    )
-
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-
-
-                    // TODO de la práctica completado
-
-                    Text(
-                        text = "Semestre:",
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "Tu semestre actual"
-                    )
-
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-
-
-                    Text(
-                        text = "Año de ingreso:",
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = "Tu año de ingreso"
-                    )
-                }
-            }
-        }
+        ListaAfirmaciones(
+            modifier = Modifier.weight(0.65f)
+        )
     }
 }
 
 
-// =========================================================
-// COMPONENTE REUTILIZABLE PARA DATOS DE CONTACTO
-// =========================================================
+// ============================================================
+// TARJETA DE ESTADÍSTICA
+// ============================================================
 
 @Composable
-fun FilaContacto(
+fun TarjetaStat(
+    titulo: String,
+    valor: String,
     icono: ImageVector,
-    etiqueta: String,
-    valor: String
+    modifier: Modifier
 ) {
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-
-        verticalAlignment = Alignment.CenterVertically
+    Card(
+        modifier = modifier,
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 4.dp
+        )
     ) {
 
-        Icon(
-            imageVector = icono,
-            contentDescription = etiqueta,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
-        )
+        Column(
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth(),
 
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-        Spacer(
-            modifier = Modifier.width(16.dp)
-        )
+            Icon(
+                imageVector = icono,
+                contentDescription = titulo,
+                tint = MaterialTheme.colorScheme.primary
+            )
 
-
-        Column {
-
-            Text(
-                text = etiqueta,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            Spacer(
+                modifier = Modifier.height(4.dp)
             )
 
             Text(
                 text = valor,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = titulo,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
 
-// =========================================================
-// FUNCIÓN PARA OBTENER LAS INICIALES
-// =========================================================
+// ============================================================
+// LISTA DE AFIRMACIONES
+// ============================================================
 
-fun obtenerIniciales(nombre: String): String {
+@Composable
+fun ListaAfirmaciones(
+    modifier: Modifier = Modifier
+) {
 
-    return nombre
-        .trim()
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .joinToString("") {
-            it.first().uppercase()
+    var categoriaSeleccionada by remember {
+        mutableStateOf("Todas")
+    }
+
+
+    // --------------------------------------------------------
+    // OBTENER CATEGORÍAS
+    // --------------------------------------------------------
+
+    val categorias = listOf("Todas") +
+            afirmaciones
+                .map { it.categoria }
+                .distinct()
+
+
+    // --------------------------------------------------------
+    // FILTRAR AFIRMACIONES
+    // --------------------------------------------------------
+
+    val afirmacionesFiltradas =
+        if (categoriaSeleccionada == "Todas") {
+
+            afirmaciones
+
+        } else {
+
+            afirmaciones.filter {
+                it.categoria == categoriaSeleccionada
+            }
         }
+
+
+    Column(
+        modifier = modifier
+    ) {
+
+        // ====================================================
+        // LAZY ROW CON CHIPS
+        // ====================================================
+
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+
+            contentPadding = PaddingValues(
+                bottom = 12.dp
+            )
+        ) {
+
+            items(categorias) { categoria ->
+
+                FilterChip(
+
+                    selected =
+                        categoriaSeleccionada == categoria,
+
+                    onClick = {
+                        categoriaSeleccionada = categoria
+                    },
+
+                    label = {
+
+                        Text(
+                            text = categoria
+                        )
+                    }
+                )
+            }
+        }
+
+
+        // ====================================================
+        // LAZY COLUMN
+        // ====================================================
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+
+            contentPadding = PaddingValues(
+                bottom = 16.dp
+            )
+        ) {
+
+            items(afirmacionesFiltradas) { afirmacion ->
+
+                ItemAfirmacion(
+                    afirmacion = afirmacion
+                )
+            }
+        }
+    }
 }
 
 
-// =========================================================
+// ============================================================
+// ITEM DE AFIRMACIÓN
+// ============================================================
+
+@Composable
+fun ItemAfirmacion(
+    afirmacion: Afirmacion
+) {
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
+    ) {
+
+        Row(
+            modifier = Modifier.padding(16.dp),
+
+            verticalAlignment = Alignment.Top
+        ) {
+
+            // =================================================
+            // CÍRCULO CON NÚMERO
+            // =================================================
+
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer
+                    ),
+
+                contentAlignment = Alignment.Center
+            ) {
+
+                Text(
+                    text = "${afirmacion.id}",
+                    fontWeight = FontWeight.Bold,
+                    color =
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+
+            Spacer(
+                modifier = Modifier.width(12.dp)
+            )
+
+
+            // =================================================
+            // TEXTO
+            // =================================================
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+
+                Text(
+                    text = afirmacion.categoria,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Spacer(
+                    modifier = Modifier.height(2.dp)
+                )
+
+                Text(
+                    text = afirmacion.texto,
+                    fontSize = 14.sp
+                )
+            }
+        }
+    }
+}
+
+
+// ============================================================
 // PREVIEW
-// =========================================================
+// ============================================================
 
 @Preview(
     showBackground = true,
     showSystemUi = true
 )
 @Composable
-fun PreviewTarjetaContacto() {
+fun PreviewDashboard() {
 
     MaterialTheme {
 
-        TarjetaContacto(
-            nombre = "Reymi Martínez",
-            cargo = "Estudiante — Ingeniería de Software",
-            email = "reymi@email.com",
-            telefono = "+1 (809) 000-0000",
-            github = "github.com/reymi"
-        )
+        Surface(
+            modifier = Modifier.fillMaxSize()
+        ) {
+
+            PantallaDashboard()
+        }
     }
 }
